@@ -73,7 +73,9 @@ label:last-of-type,form button{grid-column:1/-1}label:last-of-type{border:0}labe
 .photo.active{opacity:1}
 .slides{background:#102c2a99;backdrop-filter:blur(10px);border-radius:32px;gap:0;padding:0 6px}
 .slides button{width:44px;height:44px;display:grid;place-items:center}
-.slides button:before{content:'';width:10px;height:10px;background:white;border-radius:20px;transition:.3s}
+.slides button[aria-pressed]:before{content:'';width:10px;height:10px;background:white;border-radius:20px;transition:.3s}
+.playback svg{width:18px;height:18px}
+.playback:hover{color:#edc47f}
 .slides button[aria-pressed=true]:before{width:32px;background:#edc47f}
 .action,.social a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border-radius:24px;padding:0 19px;border:1px solid #b2c7bf;font-size:14px}
 .action svg,.action img,#send img{width:18px;height:18px}

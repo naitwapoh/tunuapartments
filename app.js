@@ -4,7 +4,11 @@ const money = n => 'TZS ' + n.toLocaleString('en-US')
 const photos = [0,1,4]
 
 $('#year').textContent = new Date().getFullYear()
-photos.forEach((id,i)=>{
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+let playing = !motion.matches
+let current = 0
+let timer
+const slides = photos.map((id,i)=>{
   const button=document.createElement('button')
   button.setAttribute('aria-label','Show photo '+(i+1))
   button.setAttribute('aria-pressed',i===0)
@@ -12,14 +16,40 @@ photos.forEach((id,i)=>{
   image.src=id+'.jpg'
   if(i) $('#home').prepend(image)
   image.classList.toggle('active',i===0)
-  button.onclick=()=>{
-    $('.photo.active').classList.remove('active')
-    image.classList.add('active')
-    $('.slides [aria-pressed=true]').setAttribute('aria-pressed',false)
-    button.setAttribute('aria-pressed',true)
-  }
+  button.onclick=()=>showSlide(i)
   $('.slides').append(button)
+  return {image,button}
 })
+const toggle = document.createElement('button')
+toggle.className = 'playback'
+$('.slides').append(toggle)
+function scheduleSlide(){
+  clearTimeout(timer)
+  if(playing && !document.hidden){
+    timer=setTimeout(()=>showSlide((current+1)%slides.length),5000)
+  }
+}
+function showSlide(index){
+  current=index
+  slides.forEach(({image,button},i)=>{
+    image.classList.toggle('active',i===index)
+    image.setAttribute('aria-hidden',i!==index)
+    button.setAttribute('aria-pressed',i===index)
+  })
+  scheduleSlide()
+}
+function setPlayback(enabled){
+  playing=enabled
+  toggle.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow')
+  toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="'+
+    (playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3v18l14-9z')+'"/></svg>'
+  scheduleSlide()
+}
+toggle.onclick=()=>setPlayback(!playing)
+motion.addEventListener('change',()=>setPlayback(!motion.matches))
+document.addEventListener('visibilitychange',scheduleSlide)
+showSlide(0)
+setPlayback(playing)
 $('#menu').onclick = () => $('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 $('nav').onclick = ()=> {
   $('nav').classList.remove('open')
