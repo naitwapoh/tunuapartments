@@ -2,13 +2,23 @@ const $ = s => document.querySelector(s)
 const rates = {2:200000,3:250000}
 const money = n => 'TZS ' + n.toLocaleString('en-US')
 const photos = [0,1,4]
-let slide = 0
-document.querySelectorAll('.slides button').forEach((button,i)=>{
-  button.onclick = ()=>{
-    slide = (slide+(i?1:2))%3
-    $('.photo').src = photos[slide]+'.jpg'
-    $('#counter').textContent = '0'+(slide+1)
+
+$('#year').textContent = new Date().getFullYear()
+photos.forEach((id,i)=>{
+  const button=document.createElement('button')
+  button.setAttribute('aria-label','Show photo '+(i+1))
+  button.setAttribute('aria-pressed',i===0)
+  const image=i===0?$('.photo'):$('.photo').cloneNode()
+  image.src=id+'.jpg'
+  if(i) $('#home').prepend(image)
+  image.classList.toggle('active',i===0)
+  button.onclick=()=>{
+    $('.photo.active').classList.remove('active')
+    image.classList.add('active')
+    $('.slides [aria-pressed=true]').setAttribute('aria-pressed',false)
+    button.setAttribute('aria-pressed',true)
   }
+  $('.slides').append(button)
 })
 $('#menu').onclick = () => $('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 $('nav').onclick = ()=> {
@@ -32,7 +42,7 @@ for(const input of [start,end]){
 }
 for(const count of [2,3]){
   const card = document.createElement('article')
-  card.innerHTML = '<img loading="lazy" src="'+(count===2?3:1)+'.jpg" alt="Illustrative interior"><h3>'+count+' Bedroom Apartment</h3><button>Choose dates ↗</button>'+money(rates[count])+' / night'
+  card.innerHTML = '<img loading="lazy" src="'+(count===2?3:1)+'.jpg" alt="Illustrative interior"><h3>'+count+' Bedroom Apartment</h3><button class="action"><svg><use href="#date"/></svg>Choose dates</button>'+money(rates[count])+' / night'
   card.querySelector('button').onclick = ()=>{
     rooms.value=count
     $('#booking').scrollIntoView({block:'center'})
@@ -42,10 +52,21 @@ for(const count of [2,3]){
   $('.cards').append(card)
 }
 for(const area of ['Chukwani','Kiembe Samaki','Mbweni','Michenzani']){
-  const link=document.createElement('a')
-  link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(area+', Zanzibar, Tanzania')
-  link.textContent=area+' ↗'
-  $('.areas').append(link)
+
+  const button=document.createElement('button')
+  button.className='action'
+  button.innerHTML='<svg><use href="#pin"/></svg>'+area
+  button.onclick=()=>{
+    if(button.getAttribute('aria-pressed')==='true') return
+    const query=encodeURIComponent(area+', Zanzibar, Tanzania')
+    const map=$('#locations iframe')
+    map.title='Map of '+area+', Zanzibar'
+    map.src='https://www.google.com/maps?q='+query+'&z=14&output=embed'
+    $('#maps').href='https://www.google.com/maps/search/?api=1&query='+query
+    document.querySelectorAll('.areas button').forEach(b=>b.setAttribute('aria-pressed',b===button))
+  }
+  $('.areas').append(button)
+  if(area==='Chukwani') button.click()
 }
 $('.cta').onclick=e=>{
   e.preventDefault()
@@ -65,3 +86,13 @@ $('#booking').onsubmit=e=>{
   $('dialog').showModal()
 }
 $('#close').onclick=()=>$('dialog').close()
+
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries) if(entry.isIntersecting){
+      entry.target.classList.add('appear')
+      observer.unobserve(entry.target)
+    }
+  })
+  document.querySelectorAll('main h2, article, .features, .areas, iframe, footer>div').forEach(el=>observer.observe(el))
+}
